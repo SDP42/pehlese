@@ -1,11 +1,13 @@
 """Loads the three trained models once and answers in plain words."""
-import json, sys, pathlib, joblib, numpy as np, pandas as pd, torch, xgboost as xgb
+import json, sys, pathlib
+import xgboost as xgb                       # must load before torch: both ship OpenMP and clash on macOS otherwise
+import joblib, numpy as np, pandas as pd, torch
 ML = pathlib.Path(__file__).resolve().parent.parent/'ml'; sys.path.insert(0, str(ML))
 from name_model import NameMatcher, encode, norm
 from train_silence import FEAT, C as CAUSES, gen
-torch.set_num_threads(2); A = ML/'artifacts'
+torch.set_num_threads(1); A = ML/'artifacts'
 _n = NameMatcher(); _n.load_state_dict(torch.load(A/'names.pt', weights_only=True)); _n.eval()
-_s = xgb.Booster(); _s.load_model(A/'silence.json'); _i = joblib.load(A/'intent.joblib')
+_s = xgb.Booster({'nthread': 1}); _s.load_model(A/'silence.json'); _i = joblib.load(A/'intent.joblib')
 METRICS = {k: json.load(open(A/f)) for k, f in dict(names='names.json', silence='silence_metrics.json', intent='intent.json').items()}
 
 def match_name(a, b):
@@ -14,7 +16,7 @@ def match_name(a, b):
     with torch.no_grad(): p = float(torch.sigmoid(_n(torch.tensor([x, y]), torch.tensor([g, h]))).mean())
     same_text = norm(a) == norm(b)
     v = 'exact' if same_text else 'same_person' if p >= .8 else 'different' if p <= .2 else 'review'
-    return dict(a=a, b=b, probability=1.0 if same_text else round(p, 4), verdict=v)
+    return dict(a=a, b=b, probability=1.0 if same_text else round(min(max(p, .01), .99), 4), verdict=v)
 
 def read_intent(text):
     p = _i.predict_proba([text.strip().lower()])[0]; k = int(p.argmax())
