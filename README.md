@@ -31,7 +31,7 @@ Swayam Panchal · Jeevesh Bodhani · Rishit Lahoti · Shreyas Kale
 | 2-minute film | [Google Drive](https://drive.google.com/file/d/1rkdANpz3_qdpm2_Bf5SLFEI39x9yRVHE/view?usp=drive_link) | 3D story film made in code. Also [in this repository](PehleSe_IdeationX3_Video.mp4) |
 | Live walkthrough | [Google Drive](https://drive.google.com/file/d/1qXDwNjvP_ftjTajMdvRqpjqernGYBkRu/view?usp=drive_link) | 13 min 44 s, clicks through all 33 features. Also [in this repository](PehleSe_Live_Walkthrough.mp4) |
 | 6-page report | [Google Drive](https://drive.google.com/file/d/15UKTXJjauHlj_4AJtKz_YrZJ5z0XgeuB/view?usp=drive_link) | Also as [PDF](PehleSe_Report.pdf) and [Word](PehleSe_Report.docx) |
-| Two-slide deck | [PowerPoint](PehleSe_IdeationX3_Round1.pptx) | Slide 2 has buttons for every link |
+| Two-slide deck | [PDF](PehleSe_IdeationX3_Round1.pdf) and [PowerPoint](PehleSe_IdeationX3_Round1.pptx) | Slide 2 has buttons for every link |
 | Idea notes | [IDEATION.md](IDEATION.md) | Evidence, rejected ideas and hard questions |
 | Deployment guide | [DEPLOY.md](DEPLOY.md) | Render and Vercel, step by step |
 
@@ -318,7 +318,7 @@ python -m pytest -q tests
 ```text
 .
 ├── README.md, IDEATION.md, DEPLOY.md, VIDEO_SCRIPT.md
-├── PehleSe_IdeationX3_Round1.pptx      two-slide deck
+├── PehleSe_IdeationX3_Round1.pptx / .pdf   two-slide deck
 ├── PehleSe_Report.pdf / .docx          six-page report
 ├── PehleSe_IdeationX3_Video.mp4        2-minute film
 ├── PehleSe_Live_Walkthrough.mp4        every feature, live
