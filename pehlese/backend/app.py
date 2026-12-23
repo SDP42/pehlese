@@ -3,7 +3,7 @@ import asyncio, io, json, os, pathlib, secrets, socket, time
 from fastapi import FastAPI, Header, HTTPException, Query, Request
 from fastapi.responses import FileResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
-import ai, journey, engines, radar, business
+import ai, journey, engines, radar, business, twin
 from store import Store
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 app = FastAPI(title='PehleSe', version='1.0'); db = Store(os.environ.get('PEHLESE_DB', ROOT/'pehlese.db'))
@@ -74,7 +74,7 @@ def name(b: Names, x_token: str = Header('')):
 @app.post('/api/ai/intent')
 def intent(b: Say, x_token: str = Header('')): ops(x_token); return ai.read_intent(b.text)
 TOOLS = dict(need=engines.need, ask=engines.ask, leaving=engines.leaving, life=engines.life, nominees=engines.nominees, section45=engines.section45, find=engines.find, clock=engines.claim_clock, payout=engines.payout,
-             scam=lambda p: engines.scam(p, ai.SCAM), sale=lambda p: engines.sale(p, ai.SALE), rescue=radar.rescue, business=business.run)
+             scam=lambda p: engines.scam(p, ai.SCAM), sale=lambda p: engines.sale(p, ai.SALE), rescue=radar.rescue, business=business.run, twin=twin.twin)
 @app.post('/api/tool/{name}')
 def tool(name: str, b: dict, x_token: str = Header('')):
     ops(x_token)
@@ -99,8 +99,8 @@ def home(): return FileResponse(ROOT/'web/index.html')
 def phone(role: str):
     if role not in ('ramesh', 'sunita'): raise HTTPException(404)
     return FileResponse(ROOT/'web/index.html')
-@app.get('/web/{f}')
+@app.get('/web/{f:path}')
 def asset(f: str):
-    p = ROOT/'web'/pathlib.Path(f).name
-    if not p.is_file(): raise HTTPException(404)
+    p = (ROOT/'web'/f).resolve()
+    if not p.is_relative_to((ROOT/'web').resolve()) or not p.is_file(): raise HTTPException(404)
     return FileResponse(p)

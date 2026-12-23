@@ -107,5 +107,6 @@ def _complaints():
     pv = np.array([tail(int(k), float(m)) for k, m in zip(now, exp)]); o = np.argsort(pv); ok = [i for q, i in enumerate(o) if pv[i] <= .05 * (q + 1) / n]; last = ok[-1] if ok else None
     alert = set(o[:list(o).index(last) + 1]) if last is not None else set()
     rows = [dict(branch=f'{TOWNS[i % 12]} {i + 1:02d}', weeks=C[i].tolist(), now=int(now[i]), expected=round(float(exp[i]), 1), times=round(float(now[i] / exp[i]), 1), alert=i in alert, theme=THEMES[planted[i][0]] if i in planted else THEMES[int(mix[i].sum(0).argmax())]) for i in o[:8]]
-    return dict(branches=n, alerts=len(alert), planted=len(planted), planted_found=len(alert & set(planted)), rows=rows)
+    every = [dict(branch=f'{TOWNS[i % 12]} {i + 1:02d}', times=round(float(now[i] / exp[i]), 1), now=int(now[i]), alert=i in alert) for i in range(n)]
+    return dict(every=every, branches=n, alerts=len(alert), planted=len(planted), planted_found=len(alert & set(planted)), rows=rows)
 COMPLAINTS = _complaints()
