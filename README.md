@@ -13,13 +13,14 @@ pip install -r pehlese/requirements.txt
 
 Open http://localhost:8765. Use `./pehlese/run.sh --lan` to join with two real phones by QR code.
 
-## Four views
+## Five views
 
 | View | What it shows |
 |---|---|
 | Family | Six stages with 14 tools: cover gap, sales check, policy answers, lapse and offers, cost of leaving, life events, nominees, Section 45, cover finder, claim practice, claim clock, fast lane, scam check, payout plan |
+| Digital twin | A 3D copy of one policy, linked live to the claim practice. The server lives 25 years 2,000 times, with and without PehleSe. Add life events, break or repair the five checks, and watch the futures change |
 | Claim practice | Two phones in sync. The nominee practises, the policyholder repairs, a real claim follows. English and Hindi |
-| Control room | Call list, lapse book, fraud rings, complaint radar, fairness check, model tests, audit trail |
+| Control room | Call list, lapse book, fraud rings in 3D, a 3D city of 48 branches, fairness check, model tests, audit trail |
 | Business | Eight-year case with moving assumptions, 4,000 simulations and the effect of AI ranking |
 
 ## Seven models
@@ -38,6 +39,7 @@ Open http://localhost:8765. Use `./pehlese/run.sh --lan` to join with two real p
 
 - **Real:** the server, access rules, hash-linked audit log, trained models, the maths behind every tool, and live sync.
 - **Simulated:** all data, the bank ₹1 test, WhatsApp, ID checks, and calls by staff.
+- **Digital twin:** the yearly chance of stopping comes from our lapse model. All other yearly rates are assumptions, listed inside the view.
 - **Assumed:** every business input except the 27.5% new-business margin that SBI Life reported for FY26.
 
 ## Tests
@@ -45,5 +47,11 @@ Open http://localhost:8765. Use `./pehlese/run.sh --lan` to join with two real p
 ```bash
 cd pehlese && python -m pytest -q tests
 ```
+
+## Film
+
+[PehleSe_IdeationX3_Video.mp4](PehleSe_IdeationX3_Video.mp4) is a two-minute 3D film made in code. The source is in `video/`: `voice.py` speaks the lines (macOS), `sound.py` makes the music and effects, and `render.mjs` draws the frames.
+
+The 3D views use [three.js](https://threejs.org) under the MIT licence, stored in `pehlese/web/vendor`.
 
 See [IDEATION.md](IDEATION.md) for evidence, rejected ideas and hard questions. The slides are in [PehleSe_IdeationX3_Round1.pptx](PehleSe_IdeationX3_Round1.pptx).

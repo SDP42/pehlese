@@ -26,6 +26,8 @@ The stages feed each other. A deposit-style sale raises the lapse score. A lapse
 4. **A graph network earns its place.** It finds 85% of ring claims with 1 in 100 honest claims delayed. Judging claims alone finds 36%. Counting shared links finds 72%, so the fair gain is 13 points.
 5. **Do not build another voice bot.** SBI Life already has one coming with Sarvam AI. PehleSe should feed it.
 
+6. **A twin shows what a score cannot.** In our simulation the chance that the money reaches Sunita in year 12 rises from 59% to 94% with PehleSe. That result depends on our assumptions, above all that 85% of families do the yearly practice. A pilot must replace them.
+
 ## Hard questions
 - **Does an offer cause the customer to stay?** We do not know. The model only shows how the score moves. Half of the pilot must go without PehleSe.
 - **Are the model scores real?** They are real tests on synthetic data that we designed. They show the method works, not how it performs on SBI Life customers.
