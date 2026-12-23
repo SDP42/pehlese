@@ -11,7 +11,7 @@ class Rope {
   set(states, mode) { states.forEach((s, i) => { if (s !== this.state[i]) this.flash[i] = 1; }); this.state = states; this.mode = mode; }
   ends() {
     const c = this.cv.getBoundingClientRect(), a = document.getElementById('ph-ramesh')?.getBoundingClientRect(), b = document.getElementById('ph-sunita')?.getBoundingClientRect();
-    if (!a || !b) return null; const stacked = b.top > a.top + 50 || a.left < c.left - 5 || innerWidth <= 1180, w = c.width, y = stacked ? 285 : a.top - c.top + a.height * .37;
+    if (!a || !b) return null; const stacked = b.top > a.top + 50 || a.left < c.left - 5 || innerWidth <= 1180, w = c.width, y = stacked ? 205 : a.top - c.top + a.height * .37;
     const L = stacked ? [w * .04, y] : [a.right - c.left - 4, y], R = stacked ? [w * .96, y] : [b.left - c.left + 4, y];
     if (this.mode !== 'tied') return [[(L[0] * .72 + R[0] * .28), y - 26], R]; return [L, R];
   }

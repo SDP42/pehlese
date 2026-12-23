@@ -74,7 +74,7 @@ function lower(s) {
   if (g === 'ready') return `<div class="score">100<small> of 100 claim-ready</small></div>` + B('time_passes', 'Two years pass');
   if (g === 'silent') return aiCard(s) + (s.consent.silence ? B('contact_nominee', 'Trained person calls Sunita') : '<p class="when">Ramesh did not allow contact with Sunita, so only he gets reminders.</p>');
   if (g === 'filed') return '<button class="next" data-reset>Start again</button>';
-  return (mood(g) === 'day' ? `<div class="score">${s.tested ? s.score : '?'}<small> ${s.tested ? 'of 100 claim-ready' : 'claim-ready. Nobody has ever tested it.'}</small></div>` : '') + aiCard(s);
+  return (mood(g) === 'day' ? `<div class="score">${s.tested ? s.score : '?'}<small> ${s.tested ? 'of 100 claim-ready' : 'claim-ready, never tested'}</small></div>` : '') + aiCard(s);
 }
 const mood = g => g === 'ready' ? 'ready' : ['silent', 'contacted', 'confirm', 'claim'].includes(g) ? 'night' : g === 'filed' ? 'dawn' : 'day';
 const bar = () => `<header class="bar"><span class="brand">PehleSe</span><nav class="seg" aria-label="View"><button data-view="story" aria-current="${A.view === 'story'}">Story</button><button data-view="room" aria-current="${A.view === 'room'}">Control room</button></nav><div class="tools"><button data-lang>${A.lang === 'en' ? 'हिन्दी' : 'English'}</button><button data-qr>Use real phones</button><button data-reset>Reset</button><button class="play" data-play>${A.playing ? 'Stop' : 'Play story'}</button></div></header>`;
