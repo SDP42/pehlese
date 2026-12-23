@@ -1,0 +1,26 @@
+"""What did the nominee mean? English, Hinglish and Hindi. Phrases written for this project."""
+import json, itertools, random, joblib
+from sklearn.pipeline import make_pipeline, make_union
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, f1_score
+D = {
+'knows': "sbi life|sbi branch|our sbi bank|i will call sbi life|go to the sbi branch|the insurance company|sbi life helpline|call the insurer|visit the bank branch in nashik|the branch near our house|sbi life ko call karungi|sbi bank jaungi|branch mein jaungi|bank jaake batayenge|insurance company ko phone karungi|sbi wale ko bataungi|helpline par call karungi|sbi life ke office|एसबीआई लाइफ को कॉल करूँगी|बैंक जाऊँगी|शाखा में जाऊँगी|एसबीआई बैंक|बीमा कंपनी को फ़ोन करूँगी|हेल्पलाइन पर कॉल करूँगी|बैंक शाखा में बताऊँगी|sbi लाइफ",
+'someone': "my brother|i will ask my brother|my son will handle it|ask my father in law|our agent|the agent uncle|my husband's friend|my daughter knows|someone in the family|bhai ko bolungi|mere bhai ko|bete ko puchungi|agent ko phone karungi|sasur ji dekhenge|devar ko bataungi|papa se puchungi|padosi se|भाई को बोलूँगी|मेरे भाई को|बेटे से पूछूँगी|एजेंट को फ़ोन करूँगी|ससुर जी देखेंगे|पापा से पूछूँगी|देवर को बताऊँगी|एजेंट अंकल को",
+'unsure': "i do not know|no idea|not sure|i have never thought about it|i dont know what to do|he never told me|what policy|which insurance|mujhe nahi pata|pata nahi|kuch nahi pata|kaunsi policy|unhone kabhi bataya nahi|samajh nahi aa raha|malum nahi|maloom nahi|मुझे नहीं पता|पता नहीं|मालूम नहीं|कौन सी पॉलिसी|कुछ समझ नहीं आ रहा|उन्होंने कभी बताया नहीं|कोई जानकारी नहीं|सोचा नहीं कभी",
+'fine': "he is fine|he is just busy|he is at the shop|he changed his number|he is travelling|he is well|he forgot to pay|we will pay tomorrow|he is in the village|woh theek hain|theek hai bas busy hain|dukan par hain|number badal gaya hai|bahar gaye hain|kal bhar denge|bhool gaye honge|gaon gaye hain|वे ठीक हैं|दुकान पर हैं|नंबर बदल गया है|बाहर गए हैं|कल भर देंगे|भूल गए होंगे|गाँव गए हैं|सब ठीक है|व्यस्त हैं",
+'loss': "he has passed away|he died last month|he is no more|my husband expired|he had a heart attack and died|we lost him|he passed in an accident|his death was in march|woh nahi rahe|unka dehant ho gaya|guzar gaye|expire ho gaye|unki death ho gayi|accident mein chale gaye|ab is duniya mein nahi hain|वे नहीं रहे|उनका देहांत हो गया|गुज़र गए|उनकी मृत्यु हो गई|चल बसे|उनका निधन हो गया|एक्सीडेंट में चले गए|अब इस दुनिया में नहीं हैं|वे गुज़र गए",
+'human': "please call me|i want to talk to someone|can a person help me|call me later|i cannot read this|connect me to an agent of yours|stop messaging me|i need help|kisi se baat karni hai|mujhe call karo|madad chahiye|baat karwa do|message mat karo|padh nahi sakti|मुझे कॉल करें|किसी से बात करनी है|मदद चाहिए|पढ़ नहीं सकती|मैसेज मत करो|बात करवा दीजिए|मुझे फ़ोन कीजिए"}
+TEST = [("i would go to the sbi bank and tell them",'knows'),("sbi life ke number par phone",'knows'),("एसबीआई शाखा जाकर बताऊँगी",'knows'),("company ko call karenge sbi life",'knows'),("bank branch",'knows'),("i will ask my son",'someone'),("mera bhai dekh lega",'someone'),("हमारे एजेंट को",'someone'),("my father will know",'someone'),("bhaiya se puchna padega",'someone'),("honestly i have no idea",'unsure'),("mujhe iske baare mein nahi pata",'unsure'),("पता नहीं क्या करना है",'unsure'),("he never told me about any policy",'unsure'),("kuch malum nahi hai",'unsure'),("he is okay, only his phone number changed",'fine'),("woh bilkul theek hain",'fine'),("वे ठीक हैं, बाहर गए हैं",'fine'),("he forgot, we will pay this week",'fine'),("abhi dukan par busy hain",'fine'),("he died two weeks ago",'loss'),("unka dehant pichle mahine hua",'loss'),("मेरे पति नहीं रहे",'loss'),("my husband is no more",'loss'),("woh guzar gaye hain",'loss'),("उनकी मौत हो गई",'loss'),("can someone call me please",'human'),("mujhe kisi se baat karni hai",'human'),("मुझे फ़ोन करके बताइए",'human'),("i need a person to help",'human')]
+r = random.Random(1); pre = ["", "", "ji ", "haan ", "actually ", "sorry ", "जी ", "मैं ", "i think ", "please "]; post = ["", "", " ji", " please", " जी", " na", " only"]
+X, Y = [], []
+for k, s in D.items():
+    for p in s.split('|'):
+        for _ in range(6): X.append(r.choice(pre)+p+r.choice(post)); Y.append(k)
+m = make_pipeline(make_union(TfidfVectorizer(analyzer='char_wb', ngram_range=(2, 5), sublinear_tf=True), TfidfVectorizer(token_pattern=r'(?u)\S+', ngram_range=(1, 2))), LogisticRegression(C=12, max_iter=2000, class_weight='balanced')).fit(X, Y)
+tx, ty = zip(*TEST); p = m.predict(tx); pr = m.predict_proba(tx).max(1); sure = pr >= .45
+R = dict(phrases=sum(len(s.split('|')) for s in D.values()), test_n=len(TEST), accuracy=accuracy_score(ty, p), macro_f1=f1_score(ty, p, average='macro'), threshold=.45, answered=float(sure.mean()), accuracy_when_answered=accuracy_score([a for a, s in zip(ty, sure) if s], [a for a, s in zip(p, sure) if s]))
+print({k: round(v, 4) if isinstance(v, float) else v for k, v in R.items()})
+for a, b, c, d in zip(tx, ty, p, pr):
+    if b != c: print('  MISS', a, b, '->', c, round(d, 2))
+joblib.dump(m, 'artifacts/intent.joblib'); json.dump(R, open('artifacts/intent.json', 'w'))
