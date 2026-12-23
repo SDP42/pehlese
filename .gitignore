@@ -12,3 +12,4 @@ node_modules/
 .claude/
 video/img/twin/
 video/*.silent.mp4
+video/walkthrough/clips/
