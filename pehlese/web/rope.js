@@ -48,7 +48,7 @@ class Rope {
   }
   place() {
     const o = this.cv.parentElement.getBoundingClientRect();
-    this.K.forEach((k, j) => { const q = this.p[k], l = this.labels[j]; if (l) l.style.transform = `translate(${q.x}px,${q.y + (j % 2 ? -76 : 36)}px) translateX(-50%)`; });
+    this.K.forEach((k, j) => { const q = this.p[k], l = this.labels[j]; if (l) l.style.transform = `translate(${q.x + [-34, 0, 0, 0, 34][j]}px,${q.y + [44, -76, 40, -76, 44][j]}px) translateX(-50%)`; });
     if (this.anchor) { this.anchor.style.display = this.mode === 'held' || this.mode === 'pay' ? 'block' : 'none'; this.anchor.style.transform = `translate(${this.p[0].x}px,${this.p[0].y - 30}px) translate(-50%,-50%)`; }
   }
 }
