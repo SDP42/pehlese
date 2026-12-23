@@ -77,11 +77,11 @@ function lower(s) {
   return (mood(g) === 'day' ? `<div class="score">${s.tested ? s.score : '?'}<small> ${s.tested ? 'of 100 claim-ready' : 'claim-ready, never tested'}</small></div>` : '') + aiCard(s);
 }
 const mood = g => g === 'ready' ? 'ready' : ['silent', 'contacted', 'confirm', 'claim'].includes(g) ? 'night' : g === 'filed' ? 'dawn' : 'day';
-const bar = () => `<header class="bar"><span class="brand">PehleSe</span><nav class="seg" aria-label="View">${[['family', 'Family'], ['story', 'Claim practice'], ['room', 'Control room'], ['business', 'Business']].map(([k, n]) => `<button data-view="${k}" aria-current="${A.view === k}">${n}</button>`).join('')}</nav><div class="tools">${A.view === 'story' ? `<button data-lang>${A.lang === 'en' ? 'हिन्दी' : 'English'}</button><button data-qr>Use real phones</button><button data-reset>Reset</button>` : ''}<button class="play" data-play>${A.playing ? 'Stop' : 'Play story'}</button></div></header>`;
+const bar = () => `<header class="bar"><span class="brand">PehleSe</span><nav class="seg" aria-label="View">${[['family', 'Family'], ['twin', 'Digital twin'], ['story', 'Claim practice'], ['room', 'Control room'], ['business', 'Business']].map(([k, n]) => `<button data-view="${k}" aria-current="${A.view === k}">${n}</button>`).join('')}</nav><div class="tools">${A.view === 'story' ? `<button data-lang>${A.lang === 'en' ? 'हिन्दी' : 'English'}</button><button data-qr>Use real phones</button><button data-reset>Reset</button>` : ''}<button class="play" data-play>${A.playing ? 'Stop' : 'Play story'}</button></div></header>`;
 function shell() {
   A.rope?.stop(); A.rope = null;
   if (solo) { $('#app').innerHTML = `<div class="solo"><div class="phone" id="ph-${solo}"><div class="scr"></div></div></div>`; return; }
-  if (A.view !== 'story') return ({ family, room, business })[A.view]();
+  if (A.view !== 'story') return ({ family, room, business, twin })[A.view]();
   $('#app').innerHTML = `<div class="stage">${bar()}<main class="world"><canvas id="rope" aria-hidden="true"></canvas><section class="phone" id="ph-ramesh" aria-label="Ramesh's phone"><div class="scr"></div></section><section class="mid"><div id="head"></div><div class="low" id="low"></div></section><section class="phone" id="ph-sunita" aria-label="Sunita's phone"><div class="scr"></div></section>${CHECKS.map((k, i) => `<div class="lab" id="lab${i}"></div>`).join('')}<div class="anchor">SBI Life holds the line</div></main><p class="disc">Student concept for IdeationX 3.0, not an SBI Life product. People are fictional. Bank and WhatsApp are simulated.</p></div>`;
   A.rope = new Rope($('#rope'), CHECKS.map((_, i) => $('#lab' + i)), $('.anchor'));
 }
@@ -89,7 +89,7 @@ const put = (el, html) => { if (el && el._h !== html) { el._h = html; const l = 
 function paint() {
   document.documentElement.lang = A.lang; const R = A.st.ramesh, S = A.st.sunita, O = A.st.ops;
   if (solo) { put($('.scr'), solo === 'ramesh' ? phoneRamesh(R) : phoneSunita(S)); if (S) A.seen = S.chat.length; return; }
-  if (!O) return; document.body.dataset.mood = A.view === 'story' ? mood(O.stage) : 'day'; if (A.view !== 'story') return audit();
+  if (!O) return; document.body.dataset.mood = A.view === 'story' ? mood(O.stage) : 'day'; if (A.view === 'twin') return twinSync(); if (A.view !== 'story') return audit();
   put($('#ph-ramesh .scr'), phoneRamesh(R)); $('#ph-ramesh').classList.toggle('dead', DARK.includes(O.stage)); put($('#ph-sunita .scr'), phoneSunita(S)); A.seen = S.chat.length;
   const h = HEAD[O.stage]; put($('#head'), `<p class="when">${h[0]}</p><h1>${h[1]}</h1>`); put($('#low'), lower(O));
   CHECKS.forEach((k, i) => { const e = $('#lab' + i); e.className = 'lab ' + O.checks[k]; put(e, `${COPY.en.checks[k]}<small>${COPY.en.st[O.checks[k]]}</small>`); });
