@@ -6,6 +6,8 @@ One life policy lasts about 25 years and can break in six places. PehleSe (рдкрд
 
 Student concept for SBI Life IdeationX 3.0. It is not an SBI Life product. All people, policies, claims and branches are made up.
 
+**Try it live: https://pehlese.vercel.app** (the free server sleeps, so the first visit can take about a minute)
+
 ## Run it
 
 ```bash

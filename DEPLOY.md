@@ -1,5 +1,9 @@
 # Put PehleSe online
 
+Live since 23 December 2026: pages at https://pehlese.vercel.app and server at https://pehlese.onrender.com. Every push to `main` updates both.
+
+To set it up again from the start:
+
 Both sites have free plans. Do Render first, because the Vercel pages need the server's address.
 
 ## 1. Render (the server)
