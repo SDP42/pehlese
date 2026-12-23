@@ -15,6 +15,10 @@ pip install -r pehlese/requirements.txt
 
 Open http://localhost:8765. Use `./pehlese/run.sh --lan` to join with two real phones by QR code.
 
+## Put it online
+
+`render.yaml` runs the server on Render and `pehlese/vercel.json` serves the pages from Vercel, which passes `/api` on to Render. Online, `PEHLESE_PUBLIC=1` gives every visitor a private copy of the demo that is kept only in memory. The two networks are trained in PyTorch and run in NumPy (`ml/nets.py`), so the server needs about 200 MB. After training again, run `ml/export_nets.py`.
+
 ## Five views
 
 | View | What it shows |
