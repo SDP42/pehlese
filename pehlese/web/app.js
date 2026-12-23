@@ -1,7 +1,7 @@
 const $ = (s, r = document) => r.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), pct = v => (v < 1 ? Math.min(99, Math.round(v * 100)) : 100) + '%', inr = n => Math.round(n).toLocaleString('en-IN');
 const CHECKS = ['understands', 'name', 'bank', 'cover', 'health'];
 const solo = location.pathname.startsWith('/p/') ? location.pathname.slice(3) : null;
-const A = { lang: 'en', view: 'story', tok: {}, st: {}, ver: 0, rope: null, seen: 0, session: null, playing: false };
+const A = { lang: 'en', view: 'family', tok: {}, st: {}, ver: 0, rope: null, seen: 0, session: null, playing: false };
 const t = () => COPY[A.lang];
 const icon = { play: '<svg width="17" height="17" viewBox="0 0 18 18" fill="currentColor"><path d="M5 2.5v13l11-6.5z"/></svg>', mic: '<svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2" width="6" height="10" rx="3" fill="currentColor"/><path d="M4 9.5a6 6 0 0012 0M10 15.5V18"/></svg>' };
 const wave = `<span class="wv">${[9, 15, 23, 12, 19, 26, 14, 21, 10, 17, 25, 13, 20, 9, 16, 24, 12, 18].map((h, i) => `<i style="height:${h}px;animation-delay:${i * 45}ms"></i>`).join('')}</span>`;
@@ -77,11 +77,11 @@ function lower(s) {
   return (mood(g) === 'day' ? `<div class="score">${s.tested ? s.score : '?'}<small> ${s.tested ? 'of 100 claim-ready' : 'claim-ready, never tested'}</small></div>` : '') + aiCard(s);
 }
 const mood = g => g === 'ready' ? 'ready' : ['silent', 'contacted', 'confirm', 'claim'].includes(g) ? 'night' : g === 'filed' ? 'dawn' : 'day';
-const bar = () => `<header class="bar"><span class="brand">PehleSe</span><nav class="seg" aria-label="View"><button data-view="story" aria-current="${A.view === 'story'}">Story</button><button data-view="room" aria-current="${A.view === 'room'}">Control room</button></nav><div class="tools"><button data-lang>${A.lang === 'en' ? 'हिन्दी' : 'English'}</button><button data-qr>Use real phones</button><button data-reset>Reset</button><button class="play" data-play>${A.playing ? 'Stop' : 'Play story'}</button></div></header>`;
+const bar = () => `<header class="bar"><span class="brand">PehleSe</span><nav class="seg" aria-label="View">${[['family', 'Family'], ['story', 'Claim practice'], ['room', 'Control room'], ['business', 'Business']].map(([k, n]) => `<button data-view="${k}" aria-current="${A.view === k}">${n}</button>`).join('')}</nav><div class="tools">${A.view === 'story' ? `<button data-lang>${A.lang === 'en' ? 'हिन्दी' : 'English'}</button><button data-qr>Use real phones</button><button data-reset>Reset</button>` : ''}<button class="play" data-play>${A.playing ? 'Stop' : 'Play story'}</button></div></header>`;
 function shell() {
   A.rope?.stop(); A.rope = null;
   if (solo) { $('#app').innerHTML = `<div class="solo"><div class="phone" id="ph-${solo}"><div class="scr"></div></div></div>`; return; }
-  if (A.view === 'room') return room();
+  if (A.view !== 'story') return ({ family, room, business })[A.view]();
   $('#app').innerHTML = `<div class="stage">${bar()}<main class="world"><canvas id="rope" aria-hidden="true"></canvas><section class="phone" id="ph-ramesh" aria-label="Ramesh's phone"><div class="scr"></div></section><section class="mid"><div id="head"></div><div class="low" id="low"></div></section><section class="phone" id="ph-sunita" aria-label="Sunita's phone"><div class="scr"></div></section>${CHECKS.map((k, i) => `<div class="lab" id="lab${i}"></div>`).join('')}<div class="anchor">SBI Life holds the line</div></main><p class="disc">Student concept for IdeationX 3.0, not an SBI Life product. People are fictional. Bank and WhatsApp are simulated.</p></div>`;
   A.rope = new Rope($('#rope'), CHECKS.map((_, i) => $('#lab' + i)), $('.anchor'));
 }
@@ -89,42 +89,12 @@ const put = (el, html) => { if (el && el._h !== html) { el._h = html; const l = 
 function paint() {
   document.documentElement.lang = A.lang; const R = A.st.ramesh, S = A.st.sunita, O = A.st.ops;
   if (solo) { put($('.scr'), solo === 'ramesh' ? phoneRamesh(R) : phoneSunita(S)); if (S) A.seen = S.chat.length; return; }
-  if (!O) return; document.body.dataset.mood = A.view === 'room' ? 'day' : mood(O.stage); if (A.view === 'room') return audit();
+  if (!O) return; document.body.dataset.mood = A.view === 'story' ? mood(O.stage) : 'day'; if (A.view !== 'story') return audit();
   put($('#ph-ramesh .scr'), phoneRamesh(R)); $('#ph-ramesh').classList.toggle('dead', DARK.includes(O.stage)); put($('#ph-sunita .scr'), phoneSunita(S)); A.seen = S.chat.length;
   const h = HEAD[O.stage]; put($('#head'), `<p class="when">${h[0]}</p><h1>${h[1]}</h1>`); put($('#low'), lower(O));
   CHECKS.forEach((k, i) => { const e = $('#lab' + i); e.className = 'lab ' + O.checks[k]; put(e, `${COPY.en.checks[k]}<small>${COPY.en.st[O.checks[k]]}</small>`); });
   A.rope.set(CHECKS.map(k => O.checks[k]), O.stage === 'filed' ? 'pay' : DARK.includes(O.stage) && O.consent.silence ? 'held' : 'tied');
 }
-/* ---------- control room ---------- */
-const CAUSE = { family_emergency: ['Family emergency', '#C8401F'], money_trouble: ['Money trouble', '#0B5B45'], contact_changed: ['Contact changed', '#5DA98C'], leaving: ['Wants to leave', '#FFC633'] };
-const P = { pol: 100000, opt: 40, comp: 60, fault: 30, cost: 60 };
-async function room() {
-  $('#app').innerHTML = `<div class="room">${bar()}<main class="rm">
-  <section class="pn"><h2>Who is silent, and who needs a call first?</h2><p class="s">400 simulated policies with a missed premium and no reply, ranked by the silence model.</p><div id="mix"></div><div id="rows"></div></section>
-  <section class="pn" id="why"></section>
-  <section class="pn"><h2>Name model</h2><p class="s">Type any two names, in English or Hindi script.</p><div class="tryit"><label>Name on policy<input id="na" value="Sunita R Patil" maxlength="80"></label><label>Name on ID<input id="nb" value="सुनीता पाटिल" maxlength="80"></label></div><div id="nv"></div><div class="ex">${[['Pooja Shah', 'Puja Shah'], ['Anita Sharma', 'Sunita Sharma'], ['Sunita Ramesh Patil', 'Sunita Kishor Patil'], ['Laxmi Nair', 'Lakshmi Nair']].map(x => `<button data-pair="${x.join('|')}">${x.join(' / ')}</button>`).join('')}</div><div class="sc" id="nm"></div></section>
-  <section class="pn"><h2>Voice model</h2><p class="s">What did the nominee mean? English, Hinglish or Hindi.</p><div class="tryit" style="grid-template-columns:1fr"><label>Nominee says<input id="iv" value="unka dehant ho gaya" maxlength="200"></label></div><div id="io"></div><div class="ex">${['pata nahi', 'भाई को बोलूँगी', 'he changed his number', 'mujhe call karo'].map(x => `<button data-int="${x}">${x}</button>`).join('')}</div><div class="sc" id="im"></div></section>
-  <section class="pn"><h2>Pilot planner</h2><p class="s">These inputs are our assumptions. The pilot has to prove them.</p>${[['pol', 'Policies invited', 10000, 1000000, 10000], ['opt', 'Nominees who agree', 5, 90, 1], ['comp', 'Finish the practice', 10, 95, 1], ['fault', 'Practices that find a fault', 5, 70, 1], ['cost', 'Cost per policy invited', 10, 200, 5]].map(([k, l, a, b, s]) => `<div class="sl"><label for="p_${k}">${l}<output id="o_${k}"></output></label><input type="range" id="p_${k}" min="${a}" max="${b}" step="${s}" value="${P[k]}"></div>`).join('')}<div class="out" id="po"></div></section>
-  <section class="pn"><h2>Audit trail</h2><p class="s" id="intact"></p><div id="evs"></div></section>
-  <p class="fine">All policies here are simulated. Models are trained on synthetic data, so their scores show the method works, not how it will perform on SBI Life customers.</p></main></div>`;
-  plan(); nameTry(); intentTry(); audit();
-  try {
-    const [q, m] = await Promise.all([api('/api/queue?limit=9', 'ops'), api('/api/metrics', 'ops')]); if (A.view !== 'room') return; A.q = q.rows;
-    $('#mix').innerHTML = `<div class="mix">${Object.keys(CAUSE).map(k => `<i style="width:${(q.causes[k] || 0) / q.total * 100}%;background:${CAUSE[k][1]}"></i>`).join('')}</div><div class="leg">${Object.keys(CAUSE).map(k => `<span style="--c:${CAUSE[k][1]}">${CAUSE[k][0]} ${q.causes[k] || 0}</span>`).join('')}</div>`; pick(0);
-    $('#nm').innerHTML = `<div><b>${pct(m.names.accuracy)}</b><span>correct on ${inr(m.names.test_pairs)} pairs using names it never saw</span></div><div><b>${pct(m.names.baseline_accuracy)}</b><span>for a strong rule-based method on the same pairs</span></div>`;
-    $('#im').innerHTML = `<div><b>${Math.round(m.intent.accuracy * m.intent.test_n)} of ${m.intent.test_n}</b><span>new test phrases understood. A small test, written by us.</span></div><div><b>${pct(m.intent.threshold)}</b><span>minimum confidence. Below it, a person takes over.</span></div>`; A.m = m; pick(0);
-  } catch (e) { toast(e.message); }
-}
-function pick(i) {
-  const q = A.q[i]; $('#rows').innerHTML = A.q.map((r, j) => `<button class="q" data-pick="${j}" aria-pressed="${i === j}"><span><b style="text-align:left">${r.policy}</b><small>${r.town}</small></span><span class="t"><i style="width:${r.emergency * 100}%"></i></span><b>${pct(r.emergency)}</b></button>`).join('');
-  const mx = Math.max(...q.reasons.map(r => Math.abs(r.push)), .1);
-  $('#why').innerHTML = `<h2>${q.policy}, ${q.town}</h2><p class="s">${pct(q.emergency)} chance of a family emergency. What moved the score:</p><div class="why">${q.reasons.map(r => `<div class="wy"><span>${r.text}</span><span class="z"><i style="${r.push > 0 ? 'left:50%' : 'right:50%'};width:${Math.abs(r.push) / mx * 48}%;background:${r.push > 0 ? 'var(--red)' : 'var(--green)'}"></i></span></div>`).join('')}</div><p class="s">Red raises the chance. Green lowers it.</p><div class="why pr4">${Object.keys(CAUSE).map(k => `<div class="wy"><span>${CAUSE[k][0]}</span><span class="pb"><i style="width:${Math.max(1, q.probs[k] * 100)}%;background:${CAUSE[k][1]}"></i><b>${pct(q.probs[k])}</b></span></div>`).join('')}</div><div class="act">${q.action}<small>The model only orders the call list. It never cancels, pays or refuses.</small></div>${A.m ? `<div class="sc"><div><b>${pct(A.m.silence.emergency_found_top10)}</b><span>of emergencies are in the first 10% of calls</span></div><div><b>${pct(A.m.silence.baseline_found_top10)}</b><span>if calls simply go to the most overdue first</span></div></div>` : ''}`;
-}
-let nd, idb;
-function nameTry() { clearTimeout(nd); nd = setTimeout(async () => { const a = $('#na').value, b = $('#nb').value; if (!a.trim() || !b.trim()) return; try { const r = await api('/api/ai/name', 'ops', { a, b }); if ($('#nv')) $('#nv').innerHTML = `<div class="vd ${r.verdict}"><b>${pct(r.probability)}</b><span><strong>${{ exact: 'Exact match', same_person: 'Same person, spelling differs', review: 'Not sure, a person checks', different: 'Different people' }[r.verdict]}</strong><small>Chance that both names are one person. Answered in ${r.ms} ms.</small></span></div>`; } catch (e) { toast(e.message); } }, 160); }
-function intentTry() { clearTimeout(idb); idb = setTimeout(async () => { const x = $('#iv').value; if (!x.trim()) return; try { const r = await api('/api/ai/intent', 'ops', { text: x }); if ($('#io')) $('#io').innerHTML = `<div class="vd ${r.intent === 'loss' ? 'different' : r.intent === 'unclear' ? 'review' : ''}"><b>${pct(r.confidence)}</b><span><strong>${{ knows: 'Knows where to go', someone: 'Would ask someone else', unsure: 'Does not know', fine: 'Ramesh is fine', loss: 'He may have died. Ask her to confirm.', human: 'Wants to talk to a person', unclear: 'Not clear. A person takes over.' }[r.intent]}</strong></span></div>`; } catch (e) { toast(e.message); } }, 160); }
-function plan() { for (const k in P) $('#o_' + k).textContent = k === 'pol' ? inr(P[k]) : k === 'cost' ? '₹' + P[k] : P[k] + '%'; const d = P.pol * P.opt * P.comp / 1e4, f = d * P.fault / 100, c = P.pol * P.cost; $('#po').innerHTML = [[inr(d), 'nominees who practised'], [inr(f), 'policies repaired'], ['₹' + inr(c / f), 'per repaired policy']].map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join(''); }
-async function audit() { try { const r = await api('/api/audit', 'ops'); if (!$('#evs')) return; $('#intact').textContent = r.intact ? 'Every step is linked to the one before it. The chain is intact.' : 'Warning: the history has been changed.'; $('#evs').innerHTML = r.events.slice(0, 8).map(e => `<div class="ev"><span>${e.at.slice(11, 16)}</span><b>${esc(e.actor)}</b><span>${esc(e.detail)}</span><code>${e.hash.slice(0, 7)}</code></div>`).join(''); } catch (e) { } }
 /* ---------- voice ---------- */
 function say(x, el) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(x.replace(/[“”]/g, '')); u.lang = A.lang === 'hi' ? 'hi-IN' : 'en-IN'; const v = speechSynthesis.getVoices().find(v => v.lang.replace('_', '-') === u.lang); if (v) u.voice = v; u.rate = .95; el?.classList.add('on'); u.onend = u.onerror = () => el?.classList.remove('on'); speechSynthesis.speak(u); } catch (e) { } }
 function listen(b) { const r = new webkitSpeechRecognition(), i = $('input', b.closest('form')); r.lang = A.lang === 'hi' ? 'hi-IN' : 'en-IN'; b.classList.add('on'); i.placeholder = t().listening; r.onresult = e => { i.value = e.results[0][0].transcript; }; r.onend = () => { b.classList.remove('on'); i.placeholder = t().type; }; r.onerror = () => toast('We could not hear that. Please type instead.'); r.start(); }
@@ -140,7 +110,7 @@ document.addEventListener('click', async e => {
   if (b = q('[data-say]')) return say(t().m.voice, b);
   if (b = q('[data-fill]')) { const f = $('form.in', b.closest('.ft')); f.text.value = b.dataset.fill; return f.requestSubmit(); }
   if (b = q('[data-mic]')) return listen(b);
-  if (b = q('[data-view]')) { if (A.playing) A.playing = false; A.view = b.dataset.view; shell(); return paint(); }
+  if (b = q('[data-view]')) { if (A.playing) A.playing = false; A.view = b.dataset.view; shell(); scrollTo(0, 0); return paint(); }
   if (q('[data-lang]')) { A.lang = A.lang === 'en' ? 'hi' : 'en'; $('[data-lang]').textContent = A.lang === 'en' ? 'हिन्दी' : 'English'; return paint(); }
   if (q('[data-play]')) return play().catch(x => toast(x.message));
   if (q('[data-reset]')) { A.playing = false; return reset().catch(x => toast(x.message)); }
@@ -151,7 +121,7 @@ document.addEventListener('click', async e => {
   if (q('[data-qr]')) { const s = A.session; $('#dlg').innerHTML = `<h2>Use two real phones</h2>${s.lan ? `<p>Join the same Wi-Fi and scan. Both phones and this screen stay in sync.</p><div class="qrs">${['ramesh', 'sunita'].map(r => `<div><img src="/api/qr/${r}?t=${A.tok.ops}" alt="QR code for ${r}"><p style="text-align:center;font-weight:700">${r === 'ramesh' ? 'Ramesh' : 'Sunita'}</p></div>`).join('')}</div>` : '<p style="margin:10px 0 18px">Phones are off by default so that only this computer can open the demo. To allow them on your Wi-Fi, stop the server and run <code>./run.sh --lan</code>.</p>'}<button class="btn" data-close>Close</button>`; return $('#dlg').showModal(); }
 });
 document.addEventListener('submit', e => { const f = e.target.closest('[data-form]'); if (!f) return; e.preventDefault(); const x = f.text.value.trim(); if (x) act('sunita', f.dataset.form, { text: x }); });
-document.addEventListener('input', e => { const i = e.target.id; if (i === 'na' || i === 'nb') nameTry(); if (i === 'iv') intentTry(); if (i.startsWith('p_')) { P[i.slice(2)] = +e.target.value; plan(); } });
+document.addEventListener('input', e => { const i = e.target.id; if (i === 'na' || i === 'nb') nameTry(); if (i === 'iv') intentTry(); });
 /* ---------- start ---------- */
 (async () => {
   try {
