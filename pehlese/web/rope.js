@@ -11,9 +11,9 @@ class Rope {
   set(states, mode) { states.forEach((s, i) => { if (s !== this.state[i]) this.flash[i] = 1; }); this.state = states; this.mode = mode; }
   ends() {
     const c = this.cv.getBoundingClientRect(), a = document.getElementById('ph-ramesh')?.getBoundingClientRect(), b = document.getElementById('ph-sunita')?.getBoundingClientRect();
-    if (!a || !b) return null; const stacked = b.top > a.top + 50 || a.left < c.left - 5 || innerWidth <= 1180, w = c.width, y = stacked ? 285 : a.top - c.top + a.height * .45;
+    if (!a || !b) return null; const stacked = b.top > a.top + 50 || a.left < c.left - 5 || innerWidth <= 1180, w = c.width, y = stacked ? 285 : a.top - c.top + a.height * .37;
     const L = stacked ? [w * .04, y] : [a.right - c.left - 4, y], R = stacked ? [w * .96, y] : [b.left - c.left + 4, y];
-    if (this.mode === 'held') return [[(L[0] * .72 + R[0] * .28), y - 26], R]; return [L, R];
+    if (this.mode !== 'tied') return [[(L[0] * .72 + R[0] * .28), y - 26], R]; return [L, R];
   }
   loop() {
     this.raf = requestAnimationFrame(this.loop); const c = this.cv, d = Math.min(devicePixelRatio || 1, 2), w = c.clientWidth, h = c.clientHeight; if (!w) return;
@@ -39,16 +39,16 @@ class Rope {
     const S = 4; x.lineCap = 'round'; x.lineJoin = 'round';
     // three twisted strands; near a fault they spread apart, thin out and turn red
     for (let s = 0; s < 3; s++) for (let i = 0; i < N - 1; i++) { const n0 = nrm(i), n1 = nrm(i + 1), b0 = bad(i), b1 = bad(i + 1); x.beginPath();
-      for (let k = 0; k <= S; k++) { const f = k / S, u = i + f, b = b0 + (b1 - b0) * f, a = 4.2 + b * 15, ph = u * (1.15 - b * .55) + s * 2.094, o = Math.sin(ph) * a, nx = n0[0] + (n1[0] - n0[0]) * f, ny = n0[1] + (n1[1] - n0[1]) * f, X = p[i].x + (p[i + 1].x - p[i].x) * f + nx * o, Y = p[i].y + (p[i + 1].y - p[i].y) * f + ny * o; k ? x.lineTo(X, Y) : x.moveTo(X, Y); }
-      x.lineWidth = 6.4 - Math.max(b0, b1) * 4.4; x.strokeStyle = Math.max(b0, b1) > .25 ? ['#FF7A55', '#E9532C', '#FFB199'][s] : col[s]; x.stroke(); }
+      for (let k = 0; k <= S; k++) { const f = k / S, u = i + f, b = b0 + (b1 - b0) * f, a = 5.6 + b * 15, ph = u * (1.15 - b * .55) + s * 2.094, o = Math.sin(ph) * a, nx = n0[0] + (n1[0] - n0[0]) * f, ny = n0[1] + (n1[1] - n0[1]) * f, X = p[i].x + (p[i + 1].x - p[i].x) * f + nx * o, Y = p[i].y + (p[i + 1].y - p[i].y) * f + ny * o; k ? x.lineTo(X, Y) : x.moveTo(X, Y); }
+      x.lineWidth = 8.6 - Math.max(b0, b1) * 6.2; x.strokeStyle = Math.max(b0, b1) > .25 ? ['#FF7A55', '#E9532C', '#FFB199'][s] : col[s]; x.stroke(); }
     this.K.forEach((k, j) => { const q = p[k], st = this.state[j], f = this.flash[j]; if (f > .01) { x.beginPath(); x.arc(q.x, q.y, 14 + (1 - f) * 46, 0, 7); x.strokeStyle = st === 'fault' ? `rgba(233,83,44,${f})` : `rgba(${onSun ? '7,56,43' : '255,198,51'},${f})`; x.lineWidth = 4 * f; x.stroke(); this.flash[j] *= .955; }
-      if (st === 'untested') { x.beginPath(); x.arc(q.x, q.y, 11, 0, 7); x.fillStyle = css.getPropertyValue('--stage'); x.fill(); x.lineWidth = 3; x.strokeStyle = col[1]; x.stroke(); }
-      if (st === 'ok') { const n = nrm(k), a = Math.atan2(n[1], n[0]); x.save(); x.translate(q.x, q.y); x.rotate(a); for (let s = 0; s < 3; s++) { x.beginPath(); x.ellipse(0, (s - 1) * 6.5, 15, 6.5, .35, 0, 7); x.fillStyle = col[s]; x.fill(); x.lineWidth = 1.6; x.strokeStyle = onSun ? '#FFC633' : '#07382B'; x.stroke(); } x.restore(); } });
+      if (st === 'untested') { x.beginPath(); x.arc(q.x, q.y, 14, 0, 7); x.fillStyle = css.getPropertyValue('--stage'); x.fill(); x.lineWidth = 4; x.strokeStyle = col[1]; x.stroke(); }
+      if (st === 'ok') { const n = nrm(k), a = Math.atan2(n[1], n[0]); x.save(); x.translate(q.x, q.y); x.rotate(a); for (let s = 0; s < 3; s++) { x.beginPath(); x.ellipse(0, (s - 1) * 8, 20, 8.5, .35, 0, 7); x.fillStyle = col[s]; x.fill(); x.lineWidth = 1.6; x.strokeStyle = onSun ? '#FFC633' : '#07382B'; x.stroke(); } x.restore(); } });
     if (this.mode === 'pay') for (let i = 0; i < 5; i++) { const u = ((this.t * .22 + i / 5) % 1) * (N - 2), a = p[u | 0], b = p[(u | 0) + 1], f = u % 1, X = a.x + (b.x - a.x) * f, Y = a.y + (b.y - a.y) * f; x.beginPath(); x.arc(X, Y, 14, 0, 7); x.fillStyle = '#07382B'; x.fill(); x.fillStyle = '#FFC633'; x.font = '800 17px "Anek Latin",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('₹', X, Y + 1); }
   }
   place() {
     const o = this.cv.parentElement.getBoundingClientRect();
-    this.K.forEach((k, j) => { const q = this.p[k], l = this.labels[j]; if (l) l.style.transform = `translate(${q.x}px,${q.y + (j % 2 ? -66 : 32)}px) translateX(-50%)`; });
+    this.K.forEach((k, j) => { const q = this.p[k], l = this.labels[j]; if (l) l.style.transform = `translate(${q.x}px,${q.y + (j % 2 ? -76 : 36)}px) translateX(-50%)`; });
     if (this.anchor) { this.anchor.style.display = this.mode === 'held' || this.mode === 'pay' ? 'block' : 'none'; this.anchor.style.transform = `translate(${this.p[0].x}px,${this.p[0].y - 30}px) translate(-50%,-50%)`; }
   }
 }
