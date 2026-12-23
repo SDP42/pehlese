@@ -1,5 +1,7 @@
 # PehleSe
 
+Team Outliers: Swayam Panchal, Jeevesh Bodhani, Rishit Lahoti, Shreyas Kale
+
 One life policy lasts about 25 years and can break in six places. PehleSe (पहले से, "beforehand") watches all six: buy, pay, life changes, silence, claim, and after the money.
 
 Student concept for SBI Life IdeationX 3.0. It is not an SBI Life product. All people, policies, claims and branches are made up.
@@ -51,6 +53,8 @@ cd pehlese && python -m pytest -q tests
 ## Film
 
 [PehleSe_IdeationX3_Video.mp4](PehleSe_IdeationX3_Video.mp4) is a two-minute 3D film made in code. The source is in `video/`: `voice.py` speaks the lines (macOS), `sound.py` makes the music and effects, and `render.mjs` draws the frames.
+
+[PehleSe_Live_Walkthrough.mp4](PehleSe_Live_Walkthrough.mp4) clicks through all 33 features on the running prototype, with narration and chapters. The recorder is in `video/walkthrough/`: `chapters.mjs` holds the script and the clicks, `film.sh` films, and `assemble.py` adds the sound.
 
 The 3D views use [three.js](https://threejs.org) under the MIT licence, stored in `pehlese/web/vendor`.
 
