@@ -1,0 +1,20 @@
+"""A sample term policy written for this demo. It is not an SBI Life document."""
+CLAUSES = [
+ ('1. What is covered', 'We pay the full cover amount to the nominee if the life assured dies during the policy term while the policy is in force.', 'death benefit pay money die covered mrityu paisa milega kya cover hota hai'),
+ ('2. Policy term', 'The cover lasts 25 years from the start date. Nothing is payable if the life assured is alive at the end of the term.', 'how long years maturity end survive kitne saal baad maturity paisa wapas term'),
+ ('3. Premium', 'The premium is due every year. You may switch to half-yearly or monthly payment on any policy anniversary.', 'pay monthly change frequency installment kist mahine half yearly premium kab bharna'),
+ ('4. Grace period', 'You have 30 days after the due date to pay a yearly premium and 15 days for a monthly one. The cover continues during this time.', 'late missed forgot grace delay der ho gayi kist chhoot gayi bhool gaye'),
+ ('5. If you stop paying', 'If the premium is not paid by the end of the grace period, the policy lapses and no claim is payable.', 'stop lapse unpaid discontinue band kar du nahi bhara to lapse'),
+ ('6. Starting again', 'A lapsed policy can be revived within 5 years of the first unpaid premium by paying the arrears with interest. We may ask for a health declaration.', 'revive restart lapsed again dobara chalu revival'),
+ ('7. Suicide', 'If death is by suicide within 12 months of the start or revival, we return at least 80% of the premiums paid instead of the cover amount.', 'suicide self harm atmahatya khudkushi'),
+ ('8. Health questions', 'You must answer every health and lifestyle question fully, including smoking, diabetes, blood pressure and past surgery. A false answer can lead to a claim being refused in the first three years.', 'diabetes smoking disease hide illness declare sugar bimari bp cigarette chhupana'),
+ ('9. Three-year limit', 'Under Section 45 of the Insurance Act, the policy cannot be questioned on any ground after three years from the latest of issue, start of risk, revival or rider date.', 'section 45 three years reject refuse claim teen saal ke baad'),
+ ('10. Nominee', 'You may change the nominee at any time during the term. If the nominee is under 18, you must name an adult to receive the money for them.', 'change nominee minor child appointee wife nominee badalna bachcha'),
+ ('11. Free look', 'You may cancel within 30 days of receiving the policy document. We return the premium after deducting cover for the days used, medical tests and stamp duty.', 'cancel refund return free look wapas 30 din radd'),
+ ('12. Making a claim', 'The nominee can inform us at any SBI branch, by phone or online. We need the claim form, the death certificate, and the nominee ID and bank details.', 'claim documents file how papers kagaz death certificate kaise kare'),
+ ('13. Claim time', 'We decide a death claim within 15 days if no investigation is needed and within 45 days if one is needed. We pay interest if we are late.', 'how long claim time days settlement kitne din late interest'),
+ ('14. Death outside India', 'The cover applies anywhere in the world. We need a death certificate issued by the local authority and attested by the Indian embassy.', 'abroad foreign travel videsh dubai outside country'),
+ ('15. Accidents', 'Death by accident is covered like any other death. This policy has no extra accident benefit.', 'accident road accident durghatna extra double'),
+ ('16. Loans', 'This is a pure protection policy. It has no surrender value and you cannot take a loan against it.', 'loan against policy surrender value karz udhaar'),
+ ('17. Complaints', 'Write to our grievance officer first. If you are not satisfied within 30 days, you can go to the Insurance Ombudsman free of charge.', 'complaint unhappy ombudsman shikayat problem'),
+]
