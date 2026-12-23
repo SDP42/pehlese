@@ -8,7 +8,8 @@ from train_silence import FEAT, C as CAUSES, gen
 torch.set_num_threads(1); A = ML/'artifacts'
 _n = NameMatcher(); _n.load_state_dict(torch.load(A/'names.pt', weights_only=True)); _n.eval()
 _s = xgb.Booster({'nthread': 1}); _s.load_model(A/'silence.json'); _i = joblib.load(A/'intent.joblib')
-METRICS = {k: json.load(open(A/f)) for k, f in dict(names='names.json', silence='silence_metrics.json', intent='intent.json').items()}
+SALE, SCAM = joblib.load(A/'sale.joblib'), joblib.load(A/'scam.joblib')
+METRICS = {k: json.load(open(A/f)) for k, f in dict(names='names.json', silence='silence_metrics.json', intent='intent.json', lapse='lapse_metrics.json', ring='ring_metrics.json', texts='texts.json').items()}
 
 def match_name(a, b):
     if not norm(a) or not norm(b): raise ValueError('Both names are needed')

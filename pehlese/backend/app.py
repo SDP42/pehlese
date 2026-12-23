@@ -3,7 +3,7 @@ import asyncio, io, json, os, pathlib, secrets, socket, time
 from fastapi import FastAPI, Header, HTTPException, Query, Request
 from fastapi.responses import FileResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
-import ai, journey
+import ai, journey, engines, radar, business
 from store import Store
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 app = FastAPI(title='PehleSe', version='1.0'); db = Store(os.environ.get('PEHLESE_DB', ROOT/'pehlese.db'))
@@ -73,6 +73,21 @@ def name(b: Names, x_token: str = Header('')):
     return dict(**r, ms=round((time.perf_counter()-t)*1000, 1))
 @app.post('/api/ai/intent')
 def intent(b: Say, x_token: str = Header('')): ops(x_token); return ai.read_intent(b.text)
+TOOLS = dict(need=engines.need, ask=engines.ask, leaving=engines.leaving, life=engines.life, nominees=engines.nominees, section45=engines.section45, find=engines.find, clock=engines.claim_clock, payout=engines.payout,
+             scam=lambda p: engines.scam(p, ai.SCAM), sale=lambda p: engines.sale(p, ai.SALE), rescue=radar.rescue, business=business.run)
+@app.post('/api/tool/{name}')
+def tool(name: str, b: dict, x_token: str = Header('')):
+    ops(x_token)
+    if name not in TOOLS: raise HTTPException(404, 'No such tool')
+    try: return TOOLS[name](b)
+    except engines.Bad as e: raise HTTPException(422, str(e))
+@app.get('/api/radar/{name}')
+def radar_view(name: str, fix: bool = False, x_token: str = Header('')):
+    ops(x_token)
+    if name == 'fairness': return radar.fairness(fix)
+    v = dict(book=radar.book, rings=lambda: radar.RINGS, complaints=lambda: radar.COMPLAINTS, inputs=business.inputs)
+    if name not in v: raise HTTPException(404, 'No such view')
+    return v[name]()
 @app.get('/api/qr/{role}')
 def qr(role: str, req: Request, t: str = Query('')):
     ops(t); import qrcode, qrcode.image.svg
