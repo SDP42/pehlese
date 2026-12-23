@@ -118,14 +118,26 @@ document.addEventListener('click', async e => {
   if (b = q('[data-pair]')) { [$('#na').value, $('#nb').value] = b.dataset.pair.split('|'); return nameTry(); }
   if (b = q('[data-int]')) { $('#iv').value = b.dataset.int; return intentTry(); }
   if (q('[data-close]')) return $('#dlg').close();
-  if (q('[data-qr]')) { const s = A.session; $('#dlg').innerHTML = `<h2>Use two real phones</h2>${s.lan ? `<p>Join the same Wi-Fi and scan. Both phones and this screen stay in sync.</p><div class="qrs">${['ramesh', 'sunita'].map(r => `<div><img src="/api/qr/${r}?t=${A.tok.ops}" alt="QR code for ${r}"><p style="text-align:center;font-weight:700">${r === 'ramesh' ? 'Ramesh' : 'Sunita'}</p></div>`).join('')}</div>` : '<p style="margin:10px 0 18px">Phones are off by default so that only this computer can open the demo. To allow them on your Wi-Fi, stop the server and run <code>./run.sh --lan</code>.</p>'}<button class="btn" data-close>Close</button>`; return $('#dlg').showModal(); }
+  if (q('[data-qr]')) { const s = A.session; $('#dlg').innerHTML = `<h2>Use two real phones</h2>${s.lan || s.public ? `<p>${s.public ? 'Scan with any phone.' : 'Join the same Wi-Fi and scan.'} Both phones and this screen stay in sync.</p><div class="qrs">${['ramesh', 'sunita'].map(r => `<div><img src="/api/qr/${r}?t=${A.tok.ops}" alt="QR code for ${r}"><p style="text-align:center;font-weight:700">${r === 'ramesh' ? 'Ramesh' : 'Sunita'}</p></div>`).join('')}</div>` : '<p style="margin:10px 0 18px">Phones are off by default so that only this computer can open the demo. To allow them on your Wi-Fi, stop the server and run <code>./run.sh --lan</code>.</p>'}<button class="btn" data-close>Close</button>`; return $('#dlg').showModal(); }
 });
 document.addEventListener('submit', e => { const f = e.target.closest('[data-form]'); if (!f) return; e.preventDefault(); const x = f.text.value.trim(); if (x) act('sunita', f.dataset.form, { text: x }); });
 document.addEventListener('input', e => { const i = e.target.id; if (i === 'na' || i === 'nb') nameTry(); if (i === 'iv') intentTry(); });
 /* ---------- start ---------- */
+function listenLive() {
+  const es = new EventSource('/api/stream?t=' + encodeURIComponent(A.tok[solo || 'ops']));
+  es.onmessage = e => { if (+e.data !== A.ver) { if (+e.data < A.ver) { A.ver = 0; A.seen = 0; } sync().catch(() => { }); } };
+  es.onerror = () => { if (es.readyState !== 2) return; setTimeout(async () => { try { await sync(); listenLive(); } catch (e) { if (!solo && A.session.public) { sessionStorage.removeItem('ops'); location.reload(); } else toast(e.message); } }, 2500); };
+}
+async function join() {                                    // online, the free server may need a minute to wake up
+  const slow = setTimeout(() => { $('#app').innerHTML = '<div class="empty" style="padding-top:30vh;color:#fff"><h2>Waking up the server</h2><p>The free server sleeps when nobody is using it. This can take about a minute.</p></div>'; }, 2500);
+  A.tok[''] = sessionStorage.getItem('ops') || '';
+  try { for (let n = 0; ; n++) try { return await api('/api/session', ''); } catch (e) { if (n > 7 || location.hostname === 'localhost') throw e; await new Promise(r => setTimeout(r, 4000)); } }
+  finally { clearTimeout(slow); }
+}
 (async () => {
   try {
-    if (solo) { const k = location.hash.slice(1) || sessionStorage.getItem('k'); if (k) sessionStorage.setItem('k', k); A.tok[solo] = k; } else { A.session = await api('/api/session', ''); A.tok = A.session.tokens; }
-    shell(); await sync(); const es = new EventSource('/api/stream?t=' + encodeURIComponent(A.tok[solo || 'ops'])); es.onmessage = e => { if (+e.data !== A.ver) { if (+e.data < A.ver) { A.ver = 0; A.seen = 0; } sync().catch(() => { }); } };
+    if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r));   // the other scripts must be ready first
+    if (solo) { const k = location.hash.slice(1) || sessionStorage.getItem('k'); if (k) sessionStorage.setItem('k', k); A.tok[solo] = k; } else { A.session = await join(); A.tok = A.session.tokens; if (A.session.public) sessionStorage.setItem('ops', A.tok.ops); }
+    shell(); await sync(); listenLive();
   } catch (e) { $('#app').innerHTML = `<div class="empty" style="padding-top:30vh;color:#fff"><h2>Demo not connected</h2><p>${esc(e.message)}</p></div>`; }
 })();
