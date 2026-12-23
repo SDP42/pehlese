@@ -1,0 +1,1 @@
+{"train_claims": 30000, "test_claims": 12000, "fraud_in_test": 358, "found_at_1pct": 0.8547486033519553, "alone_found_at_1pct": 0.36312849162011174, "counts_found_at_1pct": 0.723463687150838, "ap": 0.8898522131159519, "alone_ap": 0.39971258398302933, "counts_ap": 0.7833686508617371, "threshold": 0.7201059460639954}
