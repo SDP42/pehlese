@@ -58,4 +58,4 @@ cd pehlese && python -m pytest -q tests
 
 The 3D views use [three.js](https://threejs.org) under the MIT licence, stored in `pehlese/web/vendor`.
 
-See [IDEATION.md](IDEATION.md) for evidence, rejected ideas and hard questions. The slides are in [PehleSe_IdeationX3_Round1.pptx](PehleSe_IdeationX3_Round1.pptx).
+See [IDEATION.md](IDEATION.md) for evidence, rejected ideas and hard questions. The slides are in [PehleSe_IdeationX3_Round1.pptx](PehleSe_IdeationX3_Round1.pptx). The six-page report is in [PDF](PehleSe_Report.pdf) and [Word](PehleSe_Report.docx).
