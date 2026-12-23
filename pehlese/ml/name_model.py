@@ -1,10 +1,6 @@
 """Alignment network: compares two names letter by letter as a grid, then a small CNN reads the pattern."""
-import re, unicodedata, torch, torch.nn as nn
-CH = "abcdefghijklmnopqrstuvwxyz " + "".join(chr(c) for c in range(0x0900, 0x0970))
-IX = {c: i+1 for i, c in enumerate(CH)}; VOCAB = len(CH)+1; MAX = 32
-def norm(s): return re.sub(r'\s+', ' ', re.sub(r'[^a-z\u0900-\u096f ]', ' ', unicodedata.normalize('NFC', s).lower())).strip()
-def one(s): v = [IX[c] for c in norm(s)][:MAX]; return v+[0]*(MAX-len(v))
-def encode(a, b): return one(a), one(b)
+import torch, torch.nn as nn
+from name_text import CH, IX, MAX, VOCAB, encode, norm, one
 class NameMatcher(nn.Module):
     def __init__(s, d=64, k=12):
         super().__init__(); s.e = nn.Embedding(VOCAB, d, padding_idx=0)

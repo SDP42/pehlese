@@ -1,14 +1,12 @@
 """Company-side engines: who may stop paying, which claims are linked, where complaints rise, and whether the models are fair."""
 import json, math
-import xgboost as xgb                      # before torch, see ai.py
-import numpy as np, pandas as pd, torch
-from ai import A, ML
+import numpy as np, pandas as pd, xgboost as xgb
+from ai import A, ML, nets
 from engines import Bad, num
 from train_lapse import FEAT, gen
-from ring_model import RingNet, LINKS, make, tensors
+from ring_data import LINKS, graph, make
 
 _l = xgb.Booster({'nthread': 1}); _l.load_model(A / 'lapse.json')
-_r = RingNet(); _r.load_state_dict(torch.load(A / 'ring.pt', weights_only=True)); _r.eval()
 RM = json.load(open(A / 'ring_metrics.json')); TOWNS = 'Surat Patna Indore Kochi Jaipur Nagpur Bhopal Ranchi Guntur Kanpur Rajkot Cuttack'.split()
 
 # ---------- lapse ----------
@@ -65,8 +63,7 @@ def fairness(fix=False, share=.2):
 
 # ---------- fraud rings ----------
 def _rings():
-    x, ids, y, ring = make(900, 41); X, adj = tensors(x, ids)
-    with torch.no_grad(): p = torch.sigmoid(_r(X, adj)).numpy()
+    x, ids, y, ring = make(900, 41); p = nets.ring(*graph(x, ids))
     thr = RM['threshold']; lane = np.where(p >= thr, 'person', np.where(p >= .3, 'paper', 'fast')); hot = set(np.flatnonzero(p >= thr))
     par = {i: i for i in hot}
     def root(i):

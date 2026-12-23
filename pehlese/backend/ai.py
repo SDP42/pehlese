@@ -1,12 +1,11 @@
 """Loads the three trained models once and answers in plain words."""
 import json, sys, pathlib
-import xgboost as xgb                       # must load before torch: both ship OpenMP and clash on macOS otherwise
-import joblib, numpy as np, pandas as pd, torch
+import joblib, numpy as np, pandas as pd, xgboost as xgb
 ML = pathlib.Path(__file__).resolve().parent.parent/'ml'; sys.path.insert(0, str(ML))
-from name_model import NameMatcher, encode, norm
+import nets
+from name_text import encode, norm
 from train_silence import FEAT, C as CAUSES, gen
-torch.set_num_threads(1); A = ML/'artifacts'
-_n = NameMatcher(); _n.load_state_dict(torch.load(A/'names.pt', weights_only=True)); _n.eval()
+A = ML/'artifacts'
 _s = xgb.Booster({'nthread': 1}); _s.load_model(A/'silence.json'); _i = joblib.load(A/'intent.joblib')
 SALE, SCAM = joblib.load(A/'sale.joblib'), joblib.load(A/'scam.joblib')
 METRICS = {k: json.load(open(A/f)) for k, f in dict(names='names.json', silence='silence_metrics.json', intent='intent.json', lapse='lapse_metrics.json', ring='ring_metrics.json', texts='texts.json').items()}
@@ -14,7 +13,7 @@ METRICS = {k: json.load(open(A/f)) for k, f in dict(names='names.json', silence=
 def match_name(a, b):
     if not norm(a) or not norm(b): raise ValueError('Both names are needed')
     x, g = encode(a, b); y, h = encode(b, a)
-    with torch.no_grad(): p = float(torch.sigmoid(_n(torch.tensor([x, y]), torch.tensor([g, h]))).mean())
+    p = float(nets.names([x, y], [g, h]).mean())
     same_text = norm(a) == norm(b)
     v = 'exact' if same_text else 'same_person' if p >= .8 else 'different' if p <= .2 else 'review'
     return dict(a=a, b=b, probability=1.0 if same_text else round(min(max(p, .01), .99), 4), verdict=v)
