@@ -1,4 +1,4 @@
-const $ = (s, r = document) => r.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), pct = v => Math.round(v * 100) + '%', inr = n => Math.round(n).toLocaleString('en-IN');
+const $ = (s, r = document) => r.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), pct = v => (v < 1 ? Math.min(99, Math.round(v * 100)) : 100) + '%', inr = n => Math.round(n).toLocaleString('en-IN');
 const CHECKS = ['understands', 'name', 'bank', 'cover', 'health'];
 const solo = location.pathname.startsWith('/p/') ? location.pathname.slice(3) : null;
 const A = { lang: 'en', view: 'story', tok: {}, st: {}, ver: 0, rope: null, seen: 0, session: null, playing: false };
@@ -71,10 +71,10 @@ function aiCard(s) {
 }
 function lower(s) {
   const g = s.stage, B = (a, l, c = '') => `<button class="next ${c}" data-role="ops" data-act="${a}" data-p="{}">${l}</button>`;
-  if (g === 'ready') return B('time_passes', 'Two years pass');
+  if (g === 'ready') return `<div class="score">100<small> of 100 claim-ready</small></div>` + B('time_passes', 'Two years pass');
   if (g === 'silent') return aiCard(s) + (s.consent.silence ? B('contact_nominee', 'Trained person calls Sunita') : '<p class="when">Ramesh did not allow contact with Sunita, so only he gets reminders.</p>');
   if (g === 'filed') return '<button class="next" data-reset>Start again</button>';
-  const c = aiCard(s); return c || (s.tested ? `<div class="score">${s.score}<small> of 100 claim-ready</small></div>` : `<div class="score">?<small> claim-ready</small></div>`);
+  return (mood(g) === 'day' ? `<div class="score">${s.tested ? s.score : '?'}<small> ${s.tested ? 'of 100 claim-ready' : 'claim-ready. Nobody has ever tested it.'}</small></div>` : '') + aiCard(s);
 }
 const mood = g => g === 'ready' ? 'ready' : ['silent', 'contacted', 'confirm', 'claim'].includes(g) ? 'night' : g === 'filed' ? 'dawn' : 'day';
 const bar = () => `<header class="bar"><span class="brand">PehleSe</span><nav class="seg" aria-label="View"><button data-view="story" aria-current="${A.view === 'story'}">Story</button><button data-view="room" aria-current="${A.view === 'room'}">Control room</button></nav><div class="tools"><button data-lang>${A.lang === 'en' ? 'हिन्दी' : 'English'}</button><button data-qr>Use real phones</button><button data-reset>Reset</button><button class="play" data-play>${A.playing ? 'Stop' : 'Play story'}</button></div></header>`;
@@ -94,7 +94,6 @@ function paint() {
   const h = HEAD[O.stage]; put($('#head'), `<p class="when">${h[0]}</p><h1>${h[1]}</h1>`); put($('#low'), lower(O));
   CHECKS.forEach((k, i) => { const e = $('#lab' + i); e.className = 'lab ' + O.checks[k]; put(e, `${COPY.en.checks[k]}<small>${COPY.en.st[O.checks[k]]}</small>`); });
   A.rope.set(CHECKS.map(k => O.checks[k]), O.stage === 'filed' ? 'pay' : DARK.includes(O.stage) && O.consent.silence ? 'held' : 'tied');
-  if (O.stage === 'filed' && A.rope.ax) A.rope.mode = 'pay';
 }
 /* ---------- control room ---------- */
 const CAUSE = { family_emergency: ['Family emergency', '#C8401F'], money_trouble: ['Money trouble', '#0B5B45'], contact_changed: ['Contact changed', '#5DA98C'], leaving: ['Wants to leave', '#FFC633'] };
@@ -112,14 +111,14 @@ async function room() {
   try {
     const [q, m] = await Promise.all([api('/api/queue?limit=9', 'ops'), api('/api/metrics', 'ops')]); if (A.view !== 'room') return; A.q = q.rows;
     $('#mix').innerHTML = `<div class="mix">${Object.keys(CAUSE).map(k => `<i style="width:${(q.causes[k] || 0) / q.total * 100}%;background:${CAUSE[k][1]}"></i>`).join('')}</div><div class="leg">${Object.keys(CAUSE).map(k => `<span style="--c:${CAUSE[k][1]}">${CAUSE[k][0]} ${q.causes[k] || 0}</span>`).join('')}</div>`; pick(0);
-    $('#nm').innerHTML = `<div><b>${pct(m.names.accuracy)}</b><span>correct on ${inr(m.names.test_pairs)} pairs using names it never saw</span></div><div><b>${pct(m.names.baseline_accuracy)}</b><span>for ordinary text matching on the same pairs</span></div>`;
+    $('#nm').innerHTML = `<div><b>${pct(m.names.accuracy)}</b><span>correct on ${inr(m.names.test_pairs)} pairs using names it never saw</span></div><div><b>${pct(m.names.baseline_accuracy)}</b><span>for a strong rule-based method on the same pairs</span></div>`;
     $('#im').innerHTML = `<div><b>${Math.round(m.intent.accuracy * m.intent.test_n)} of ${m.intent.test_n}</b><span>new test phrases understood. A small test, written by us.</span></div><div><b>${pct(m.intent.threshold)}</b><span>minimum confidence. Below it, a person takes over.</span></div>`; A.m = m; pick(0);
   } catch (e) { toast(e.message); }
 }
 function pick(i) {
   const q = A.q[i]; $('#rows').innerHTML = A.q.map((r, j) => `<button class="q" data-pick="${j}" aria-pressed="${i === j}"><span><b style="text-align:left">${r.policy}</b><small>${r.town}</small></span><span class="t"><i style="width:${r.emergency * 100}%"></i></span><b>${pct(r.emergency)}</b></button>`).join('');
   const mx = Math.max(...q.reasons.map(r => Math.abs(r.push)), .1);
-  $('#why').innerHTML = `<h2>${q.policy}, ${q.town}</h2><p class="s">${pct(q.emergency)} chance of a family emergency. What moved the score:</p><div class="why">${q.reasons.map(r => `<div class="wy"><span>${r.text}</span><span class="z"><i style="${r.push > 0 ? 'left:50%' : 'right:50%'};width:${Math.abs(r.push) / mx * 48}%;background:${r.push > 0 ? 'var(--red)' : 'var(--green)'}"></i></span></div>`).join('')}</div><p class="s" style="margin-bottom:10px">Red raises the chance. Green lowers it.</p><div class="act">${q.action}<small>The model only orders the call list. It never cancels, pays or refuses.</small></div>${A.m ? `<div class="sc"><div><b>${pct(A.m.silence.emergency_found_top10)}</b><span>of emergencies are in the first 10% of calls</span></div><div><b>${pct(A.m.silence.baseline_found_top10)}</b><span>if calls simply go to the most overdue first</span></div></div>` : ''}`;
+  $('#why').innerHTML = `<h2>${q.policy}, ${q.town}</h2><p class="s">${pct(q.emergency)} chance of a family emergency. What moved the score:</p><div class="why">${q.reasons.map(r => `<div class="wy"><span>${r.text}</span><span class="z"><i style="${r.push > 0 ? 'left:50%' : 'right:50%'};width:${Math.abs(r.push) / mx * 48}%;background:${r.push > 0 ? 'var(--red)' : 'var(--green)'}"></i></span></div>`).join('')}</div><p class="s">Red raises the chance. Green lowers it.</p><div class="why pr4">${Object.keys(CAUSE).map(k => `<div class="wy"><span>${CAUSE[k][0]}</span><span class="pb"><i style="width:${Math.max(1, q.probs[k] * 100)}%;background:${CAUSE[k][1]}"></i><b>${pct(q.probs[k])}</b></span></div>`).join('')}</div><div class="act">${q.action}<small>The model only orders the call list. It never cancels, pays or refuses.</small></div>${A.m ? `<div class="sc"><div><b>${pct(A.m.silence.emergency_found_top10)}</b><span>of emergencies are in the first 10% of calls</span></div><div><b>${pct(A.m.silence.baseline_found_top10)}</b><span>if calls simply go to the most overdue first</span></div></div>` : ''}`;
 }
 let nd, idb;
 function nameTry() { clearTimeout(nd); nd = setTimeout(async () => { const a = $('#na').value, b = $('#nb').value; if (!a.trim() || !b.trim()) return; try { const r = await api('/api/ai/name', 'ops', { a, b }); if ($('#nv')) $('#nv').innerHTML = `<div class="vd ${r.verdict}"><b>${pct(r.probability)}</b><span><strong>${{ exact: 'Exact match', same_person: 'Same person, spelling differs', review: 'Not sure, a person checks', different: 'Different people' }[r.verdict]}</strong><small>Chance that both names are one person. Answered in ${r.ms} ms.</small></span></div>`; } catch (e) { toast(e.message); } }, 160); }
