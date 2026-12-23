@@ -1,0 +1,266 @@
+{
+ "twin": 86.374,
+ "shift": 5.0,
+ "duration": 117.277,
+ "lines": [
+  {
+   "i": 0,
+   "scene": 1,
+   "text": "Ramesh runs a small shop.",
+   "start": 1.6,
+   "end": 3.291
+  },
+  {
+   "i": 1,
+   "scene": 1,
+   "text": "Ten days ago, he bought a fifty-lakh life cover",
+   "start": 3.641,
+   "end": 6.779
+  },
+  {
+   "i": 2,
+   "scene": 1,
+   "text": "for his wife, Sunita, and their two children.",
+   "start": 6.799,
+   "end": 9.118
+  },
+  {
+   "i": 3,
+   "scene": 1,
+   "text": "He did everything right, except one thing.",
+   "start": 9.567,
+   "end": 12.307
+  },
+  {
+   "i": 4,
+   "scene": 1,
+   "text": "He never told her.",
+   "start": 12.807,
+   "end": 13.974
+  },
+  {
+   "i": 5,
+   "scene": 2,
+   "text": "If Ramesh died, that policy could fail her.",
+   "start": 15.274,
+   "end": 17.823
+  },
+  {
+   "i": 6,
+   "scene": 2,
+   "text": "Her name doesn’t match her ID.",
+   "start": 18.273,
+   "end": 20.014
+  },
+  {
+   "i": 7,
+   "scene": 2,
+   "text": "Her bank account is inactive.",
+   "start": 20.415,
+   "end": 22.115
+  },
+  {
+   "i": 8,
+   "scene": 2,
+   "text": "His auto-debit is about to end.",
+   "start": 22.514,
+   "end": 24.222
+  },
+  {
+   "i": 9,
+   "scene": 2,
+   "text": "And nobody would know until the day she claims.",
+   "start": 24.672,
+   "end": 27.273
+  },
+  {
+   "i": 10,
+   "scene": 3,
+   "text": "And Sunita is not alone.",
+   "start": 28.273,
+   "end": 29.929
+  },
+  {
+   "i": 11,
+   "scene": 3,
+   "text": "In one year, for every rupee Indian life insurers paid on death,",
+   "start": 30.329,
+   "end": 34.155
+  },
+  {
+   "i": 12,
+   "scene": 3,
+   "text": "about five left policies early.",
+   "start": 34.205,
+   "end": 36.298
+  },
+  {
+   "i": 13,
+   "scene": 3,
+   "text": "We found six places where a policy can break:",
+   "start": 36.998,
+   "end": 39.872
+  },
+  {
+   "i": 14,
+   "scene": 3,
+   "text": "buying, paying, life changes, silence, the claim, and after the money arrives.",
+   "start": 40.122,
+   "end": 46.816
+  },
+  {
+   "i": 15,
+   "scene": 4,
+   "text": "So we built PehleSe. It means “beforehand”.",
+   "start": 47.916,
+   "end": 51.059
+  },
+  {
+   "i": 16,
+   "scene": 4,
+   "text": "While Ramesh is alive, Sunita practises the claim in three minutes,",
+   "start": 51.858,
+   "end": 55.733
+  },
+  {
+   "i": 17,
+   "scene": 4,
+   "text": "on her phone, in her language.",
+   "start": 55.783,
+   "end": 57.274
+  },
+  {
+   "i": 18,
+   "scene": 4,
+   "text": "The faults appear.",
+   "start": 57.775,
+   "end": 58.766
+  },
+  {
+   "i": 19,
+   "scene": 4,
+   "text": "Ramesh fixes each one with a tap.",
+   "start": 59.266,
+   "end": 61.484
+  },
+  {
+   "i": 20,
+   "scene": 4,
+   "text": "The rope holds.",
+   "start": 62.084,
+   "end": 62.992
+  },
+  {
+   "i": 21,
+   "scene": 5,
+   "text": "Two years later, a premium is missed.",
+   "start": 64.592,
+   "end": 66.644
+  },
+  {
+   "i": 22,
+   "scene": 5,
+   "text": "Ramesh is silent.",
+   "start": 67.144,
+   "end": 68.367
+  },
+  {
+   "i": 23,
+   "scene": 5,
+   "text": "Our AI moves his family up the call list,",
+   "start": 69.867,
+   "end": 72.394
+  },
+  {
+   "i": 24,
+   "scene": 5,
+   "text": "and, as he had agreed, a trained person calls Sunita.",
+   "start": 72.444,
+   "end": 75.886
+  },
+  {
+   "i": 25,
+   "scene": 5,
+   "text": "This time, she knows what to do.",
+   "start": 76.386,
+   "end": 78.455
+  },
+  {
+   "i": 26,
+   "scene": 5,
+   "text": "Only one document is left.",
+   "start": 78.855,
+   "end": 80.559
+  },
+  {
+   "i": 27,
+   "scene": 6,
+   "text": "Our working prototype has twenty-two tools and seven AI models.",
+   "start": 81.959,
+   "end": 86.024
+  },
+  {
+   "i": 28,
+   "scene": 6,
+   "text": "Its digital twin lives the next 25 years of a policy, two thousand times.",
+   "start": 86.374,
+   "end": 90.854
+  },
+  {
+   "i": 29,
+   "scene": 6,
+   "text": "It predicts who may stop paying,",
+   "start": 91.374,
+   "end": 93.23
+  },
+  {
+   "i": 30,
+   "scene": 6,
+   "text": "flags risky sales talk,",
+   "start": 93.28,
+   "end": 95.035
+  },
+  {
+   "i": 31,
+   "scene": 6,
+   "text": "and finds linked fraud.",
+   "start": 95.085,
+   "end": 96.431
+  },
+  {
+   "i": 32,
+   "scene": 6,
+   "text": "AI only advises. People decide.",
+   "start": 96.831,
+   "end": 99.519
+  },
+  {
+   "i": 33,
+   "scene": 6,
+   "text": "We trained it on synthetic data, so our next step is a pilot with SBI Life.",
+   "start": 99.918,
+   "end": 105.41
+  },
+  {
+   "i": 34,
+   "scene": 7,
+   "text": "Ramesh bought a promise.",
+   "start": 106.51,
+   "end": 107.984
+  },
+  {
+   "i": 35,
+   "scene": 7,
+   "text": "PehleSe helps it reach Sunita.",
+   "start": 108.485,
+   "end": 110.472
+  },
+  {
+   "i": 36,
+   "scene": 7,
+   "text": "Pehle se taiyaar. Hamesha saath.",
+   "start": 111.372,
+   "end": 113.877
+  }
+ ]
+}
