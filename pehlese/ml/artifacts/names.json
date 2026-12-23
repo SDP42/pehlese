@@ -1,0 +1,1 @@
+{"params": 299857, "train_pairs": 80000, "test_pairs": 4000, "test": "names unseen in training", "accuracy": 0.97825, "f1": 0.9786816956628277, "auc": 0.9976347336537038, "baseline_accuracy": 0.92725, "hand_n": 40, "hand_accuracy": 0.95, "hand_baseline": 0.9, "seconds": 260, "baseline": "Hindi to Latin, spelling rules, word by word match"}
