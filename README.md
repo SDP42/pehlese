@@ -8,6 +8,8 @@ Student concept for SBI Life IdeationX 3.0. It is not an SBI Life product. All p
 
 **Try it live: https://pehlese.vercel.app** (the free server sleeps, so the first visit can take about a minute)
 
+Watch: [2-minute film](https://drive.google.com/file/d/1rkdANpz3_qdpm2_Bf5SLFEI39x9yRVHE/view?usp=drive_link) | [live walkthrough](https://drive.google.com/file/d/1qXDwNjvP_ftjTajMdvRqpjqernGYBkRu/view?usp=drive_link) | read the [6-page report](https://drive.google.com/file/d/15UKTXJjauHlj_4AJtKz_YrZJ5z0XgeuB/view?usp=drive_link)
+
 ## Run it
 
 ```bash
