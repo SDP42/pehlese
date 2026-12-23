@@ -1,0 +1,1 @@
+{"train_rows": 40000, "test_rows": 20000, "emergencies_in_test": 612, "macro_f1": 0.8215350248602159, "emergency_found_top10": 0.9591503267973857, "baseline_found_top10": 0.12254901960784313, "emergency_found_top5": 0.8790849673202614, "emergency_share_top10": 0.2935}
