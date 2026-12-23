@@ -1,0 +1,11 @@
+{
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "",
+  "outputDirectory": "web",
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://pehlese.onrender.com/api/:path*" },
+    { "source": "/web/:path*", "destination": "/:path*" },
+    { "source": "/p/:role(ramesh|sunita)", "destination": "/index.html" }
+  ]
+}
