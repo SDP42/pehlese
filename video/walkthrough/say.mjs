@@ -1,0 +1,8 @@
+// Speaks each line once with a Mac voice and keeps the clip. The same text always gives the same file.
+import { spawnSync, spawn } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto';
+export const DIR = process.env.CLIPS || path.join(import.meta.dirname, 'clips'); fs.mkdirSync(DIR, { recursive: true });
+export const aloud = t => t.replace(/₹([\d.,]*\d)( lakh| crore)?/g, (_, a, b) => a + (b || '') + ' rupees').replace(/PehleSe/g, 'Pehlay Say').replace(/\bAI\b/g, 'A I').replace(/\bFD\b/g, 'F D').replace(/\bSBI\b/g, 'S B I').replace(/\bIRDAI\b/g, 'I R D A I').replace(/\bEPF\b/g, 'E P F').replace(/\bQR\b/g, 'Q R').replace(/\bID\b/g, 'I D').replace(/\bOTP\b/g, 'O T P').replace(/[“”]/g, '').replace(/’/g, "'");
+const fileOf = (t, o) => path.join(DIR, crypto.createHash('md5').update((o.voice || 'Tara') + '|' + (o.spoken || aloud(t))).digest('hex').slice(0, 14) + '.wav');
+const args = (t, o, f) => ['-v', o.voice || 'Tara (English (India))', '-r', String(o.rate || 168), '--file-format=WAVE', '--data-format=LEI16@22050', '-o', f, o.spoken || aloud(t)];
+export function clipOf(t, o = {}) { const f = fileOf(t, o); if (!fs.existsSync(f)) spawnSync('say', args(t, o, f)); const b = fs.readFileSync(f), i = b.indexOf('data'); return { file: f, dur: (b.length - i - 8) / 44100 }; }
+export async function prepare(L) { const q = L.filter(([t, o]) => !fs.existsSync(fileOf(t, o))); let n = 0; const job = async () => { while (q.length) { const [t, o] = q.shift(); await new Promise(r => spawn('say', args(t, o, fileOf(t, o))).on('close', r)); n++; } }; await Promise.all([job(), job(), job(), job()]); return n; }
