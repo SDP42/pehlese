@@ -1,0 +1,22 @@
+import { THREE, loaded, ease, lin } from './kit.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { SHOTS } from './shots.js';
+import { subtitles, rope2d, endAt } from './hud.js';
+const W = 1920, H = 1080, T = await (await fetch('audio/timing.json')).json();
+await Promise.all(['500', '600', '700', '800'].flatMap(w => [document.fonts.load(`${w} 40px "Anek Latin"`, 'Aa₹'), document.fonts.load(`${w} 40px "Anek Devanagari"`, 'पहले')])); window.fontsOK = document.fonts.check('800 40px "Anek Latin"') && document.fonts.check('800 40px "Anek Devanagari"', 'पहले');
+const R = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' }); R.setSize(W, H); R.setPixelRatio(1); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.NeutralToneMapping;
+const env = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture, d0 = new THREE.Scene(), dc = new THREE.PerspectiveCamera(), rt = new THREE.WebGLRenderTarget(W, H, { samples: 4, type: THREE.HalfFloatType }), co = new EffectComposer(R, rt), rp = new RenderPass(d0, dc), bk = new BokehPass(d0, dc, { focus: 5, aperture: .001, maxblur: .008 }), bl = new UnrealBloomPass(new THREE.Vector2(W, H), .3, .5, 1.45); co.addPass(rp); co.addPass(bk); co.addPass(bl); co.addPass(new OutputPass());
+SHOTS.forEach(s => { s.off = s.sh ? T.shift : 0; s.a += s.off; }); endAt(106 + T.shift); const cv = document.getElementById('c'), g = cv.getContext('2d', { alpha: false }), built = new Map(), get = i => { if (!built.has(i)) { const s = SHOTS[i].make(); s.scene.environment = env; built.set(i, s); } return built.get(i); };
+const vg = g.createRadialGradient(W / 2, H / 2, H * .55, W / 2, H / 2, H * 1.12); vg.addColorStop(0, 'rgba(0,10,8,0)'); vg.addColorStop(1, 'rgba(0,10,8,.34)');
+function draw(i, T_) { const q = get(i), t = T_ - SHOTS[i].off, r = q.up(t) || {}; q.cam.updateProjectionMatrix(); q.scene.sky.position.copy(q.cam.position); rp.scene = bk.scene = q.scene; rp.camera = bk.camera = q.cam; bk.uniforms.focus.value = r.focus ?? 6; bk.uniforms.aperture.value = r.ap ?? .0005; bk.uniforms.maxblur.value = .007; bk.uniforms.nearClip.value = q.cam.near; bk.uniforms.farClip.value = q.cam.far; bl.strength = r.bloom ?? .3; co.render(); g.drawImage(R.domElement, 0, 0); g.fillStyle = vg; g.fillRect(0, 0, W, H); g.save(); q.hud(g, t); g.restore(); }
+export function render(t) { let i = SHOTS.findLastIndex(s => t >= s.a); const S = SHOTS[i], n = SHOTS[i + 1], k = S.tr ? lin(t, S.a, S.a + S.d) : 1; g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  if (k < 1 && i > 0) { if (S.tr === 'dark' || S.tr === 'white') { draw(k < .5 ? i - 1 : i, t); g.globalAlpha = ease(1 - Math.abs(k * 2 - 1)); g.fillStyle = S.tr === 'dark' ? '#03100c' : '#FFF6DF'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; } else { const e = ease(k); draw(i - 1, t); g.save(); if (S.tr === 'iris') { g.beginPath(); g.arc(W / 2, H / 2, 1120 * e, 0, 7); g.clip(); draw(i, t); g.restore(); g.strokeStyle = '#FFC633'; g.lineWidth = 34 * (1 - k); g.beginPath(); g.arc(W / 2, H / 2, 1120 * e, 0, 7); g.stroke(); } else { const r = rope2d(g, e); r.clip(); draw(i, t); g.restore(); r.line(); } } } else draw(i, t);
+  subtitles(g, t, T.lines); const f = Math.max(1 - lin(t, 0, .9), lin(t, T.duration - .55, T.duration - .05)); if (f > 0) { g.globalAlpha = f; g.fillStyle = '#03100c'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; } }
+SHOTS.forEach((_, i) => get(i)); await loaded(); window.duration = T.duration;
+window.frame = async (t, url) => { const i = SHOTS.findLastIndex(s => t >= s.a); for (const j of [i - 1, i]) if (j >= 0 && get(j).pre && (j === i || t < SHOTS[i].a + SHOTS[i].d)) await get(j).pre(t - SHOTS[j].off); render(t); const b = await new Promise(r => cv.toBlob(r, 'image/jpeg', .95)); await fetch(url, { method: 'POST', body: b }); };
+window.play = render; const p = new URLSearchParams(location.search).get('t'); if (p) render(+p); window.isReady = true;
