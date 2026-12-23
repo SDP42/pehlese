@@ -1,0 +1,1 @@
+{"sale": {"test_n": 24, "right": 21, "risky_caught": 13, "risky_n": 15, "false_alarms": 1, "safe_n": 9}, "scam": {"test_n": 20, "right": 19, "risky_caught": 9, "risky_n": 10, "false_alarms": 0, "safe_n": 10}}
